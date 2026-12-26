@@ -121,6 +121,6 @@ final class AutocorrectionTests: XCTestCase {
         let start = Date()
         for _ in 0..<5 { words.forEach { _ = correct($0) } }
         let perWord = Date().timeIntervalSince(start) / 40
-        XCTAssertLessThan(perWord, 0.15, "unoptimised builds are slow, but this should never be noticeable")
+        XCTAssertLessThan(perWord, 0.1, "corrections happen while the space bar is pressed")
     }
 }

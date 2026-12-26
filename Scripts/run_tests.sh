@@ -22,7 +22,8 @@ build() {
   return "${PIPESTATUS[0]}"
 }
 
-build build build-for-testing
+# Optimised like the released app, so that speed checks mean something.
+build build build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule
 
 # Show the on-screen keyboard and skip the first-run tips that would cover it.
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
