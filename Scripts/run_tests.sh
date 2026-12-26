@@ -32,6 +32,23 @@ xcrun simctl bootstatus "$device" -b > "$output/boot.log"
 xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowGestureKeyboardIntroduction -bool true
 
+# Notes what the app's threads are doing and how busy the machine is, so that a slow or
+# failed step can be explained afterwards.
+record_activity() {
+  local folder="$output/activity" now pid
+  mkdir -p "$folder"
+  while sleep 3; do
+    now=$(date +%H-%M-%S)
+    top -l 2 -s 1 -n 8 -o cpu -stats pid,command,cpu,state > "$folder/$now-machine.txt" 2>&1 || true
+    pid=$(pgrep -x KeyZonee | head -1) || continue
+    sample "$pid" 1 100 -mayDie -file "$folder/$now-app.txt" > /dev/null 2>&1 || true
+  done
+}
+if [ -n "${CI:-}" ]; then
+  record_activity &
+  trap 'kill '$!' 2> /dev/null || true' EXIT
+fi
+
 # A failing bundle must not stop the next one from running.
 status=0
 for bundle in "$@"; do
@@ -40,9 +57,7 @@ for bundle in "$@"; do
   xcrun xcresulttool export attachments --path "$output/$bundle.xcresult" \
     --output-path "$output/$bundle-attachments" || true
 done
-if [ "$status" != 0 ]; then
-  # The simulator's own log shows, for example, whether a touch reached the keyboard.
-  xcrun simctl spawn "$device" log show --last 40m --style compact \
-    --predicate 'process == "KeyboardExtension" OR process == "KeyZonee"' > "$output/simulator.log" || true
-fi
+# The simulator's own log shows when each touch reached the keyboard and its text the app.
+xcrun simctl spawn "$device" log show --last 60m --style compact \
+  --predicate 'process == "KeyboardExtension" OR process == "KeyZonee"' > "$output/simulator.log" || true
 exit "$status"
