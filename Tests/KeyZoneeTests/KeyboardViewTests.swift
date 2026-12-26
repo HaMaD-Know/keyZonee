@@ -78,6 +78,11 @@ final class KeyboardViewTests: XCTestCase {
         view.update(traits: InputTraits())
         view.layoutIfNeeded()
         XCTAssertEqual(try grid(in: view).frames.first?.key.id, "char-q")
+        try press("emoji", in: view)
+        view.update(traits: InputTraits(kind: .numberPad))
+        view.layoutIfNeeded()
+        XCTAssertFalse(try grid(in: view).isHidden, "a number field needs digits, not emoji")
+        XCTAssertEqual(try grid(in: view).frames.first?.key.id, "char-1")
     }
 
     func testEmojiKeyboardInsertsRecordsAndReturns() throws {
@@ -102,6 +107,7 @@ final class KeyboardViewTests: XCTestCase {
         try press("emoji", in: view)
         let emoji = try XCTUnwrap(visible(EmojiKeyboardView.self, in: view))
         view.update(traits: InputTraits(isSecure: true))
+        XCTAssertNil(visible(EmojiKeyboardView.self, in: view), "a new field starts with the letters")
         view.emojiKeyboard(emoji, didChoose: "🍕")
         XCTAssertEqual(store.recents.items, [])
         var settings = store.settings

@@ -119,7 +119,7 @@ final class KeyboardView: UIView {
         engine.traits = traits
         if isNewField {
             page = LayoutProvider.initialPage(for: traits)
-            if mode == .emojiSearch || mode == .quickSettings { setMode(.keys) }
+            setMode(.keys)
         }
         refreshAppearance()
         textDidChange()
