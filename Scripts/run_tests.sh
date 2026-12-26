@@ -32,22 +32,17 @@ xcrun simctl bootstatus "$device" -b > "$output/boot.log"
 xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowGestureKeyboardIntroduction -bool true
 
-# Notes what the app's threads are doing and how busy the machine is, so that a slow or
-# failed step can be explained afterwards.
-record_activity() {
-  local folder="$output/activity" now pid
-  mkdir -p "$folder"
-  while sleep 3; do
-    now=$(date +%H-%M-%S)
-    top -l 2 -s 1 -n 8 -o cpu -stats pid,command,cpu,state > "$folder/$now-machine.txt" 2>&1 || true
-    pid=$(pgrep -x KeyZonee | head -1) || continue
-    sample "$pid" 1 100 -mayDie -file "$folder/$now-app.txt" > /dev/null 2>&1 || true
+# A new simulator spends its first minutes on background work such as photo analysis and
+# widgets. On a hosted runner that takes every core, and apps stall for up to a minute.
+wait_until_quiet() {
+  local idle quiet=0 limit=$((SECONDS + 1500))
+  while [ "$quiet" -lt 3 ] && [ "$SECONDS" -lt "$limit" ]; do
+    idle=$(top -l 2 -s 10 -n 0 | awk '/CPU usage/ { idle = int($7) } END { print idle + 0 }')
+    echo "Waiting for the simulator to settle: $idle% of the processor is free"
+    if [ "$idle" -ge 40 ]; then quiet=$((quiet + 1)); else quiet=0; sleep 10; fi
   done
 }
-if [ -n "${CI:-}" ]; then
-  record_activity &
-  trap 'kill '$!' 2> /dev/null || true' EXIT
-fi
+if [ -n "${CI:-}" ]; then wait_until_quiet; fi
 
 # A failing bundle must not stop the next one from running.
 status=0

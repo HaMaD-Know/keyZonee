@@ -233,9 +233,10 @@ final class KeyZoneeUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
+    /// Checks what was typed, not how fast: a busy test machine can delay the app by many seconds.
     private func expect(_ field: XCUIElement, _ text: String, file: StaticString = #filePath, line: UInt = #line) {
         let matches = NSPredicate(format: "value == %@", text)
-        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: matches, object: field)], timeout: 8)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: matches, object: field)], timeout: 45)
         if result != .completed {
             snapshot("unexpected-text")
             XCTFail("expected “\(text)” but the field contains “\(field.value as? String ?? "nil")”", file: file, line: line)
