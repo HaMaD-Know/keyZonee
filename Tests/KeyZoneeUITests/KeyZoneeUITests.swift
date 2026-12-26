@@ -125,16 +125,22 @@ final class KeyZoneeUITests: XCTestCase {
         _ = try openTypingField()
         try switchToKeyZonee()
 
-        for _ in 0..<3 {
-            app.textFields["email-field"].tap()
+        // Keep going after a lost key press, to learn whether later ones arrive.
+        continueAfterFailure = true
+        let email = app.textFields["email-field"], address = app.textFields["url-field"]
+        for (index, letter) in "abc".enumerated() {
+            let expected = String("abc".prefix(index + 1))
+            email.tap()
             XCTAssertTrue(key("char-@").waitForExistence(timeout: 10))
-            app.textFields["url-field"].tap()
+            type(String(letter))
+            expect(email, expected)
+            address.tap()
             XCTAssertTrue(key("char-.com").waitForExistence(timeout: 10))
             XCTAssertGreaterThan(key("space").frame.width, key("char-q").frame.width)
+            type(String(letter))
+            expect(address, expected)
         }
         snapshot("extension-url")
-        type("a")
-        expect(app.textFields["url-field"], "a")
     }
 
     // MARK: Steps

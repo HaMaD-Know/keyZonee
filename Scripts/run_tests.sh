@@ -40,4 +40,9 @@ for bundle in "$@"; do
   xcrun xcresulttool export attachments --path "$output/$bundle.xcresult" \
     --output-path "$output/$bundle-attachments" || true
 done
+if [ "$status" != 0 ]; then
+  # The simulator's own log shows, for example, whether a touch reached the keyboard.
+  xcrun simctl spawn "$device" log show --last 40m --style compact \
+    --predicate 'process == "KeyboardExtension" OR process == "KeyZonee"' > "$output/simulator.log" || true
+fi
 exit "$status"
