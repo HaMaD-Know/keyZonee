@@ -2,6 +2,9 @@ import UIKit
 
 /// The row under the emoji: back to letters, category buttons, and delete.
 final class EmojiCategoryBar: UIView {
+    /// Narrow enough for every category to fit on current iPhones without scrolling.
+    private static let minimumButtonWidth: CGFloat = 25
+
     var onSelect: ((EmojiCategory) -> Void)?
     var onLetters: (() -> Void)?
     /// Reports the first press as 0 and then counts up while the key is held.
@@ -61,7 +64,7 @@ final class EmojiCategoryBar: UIView {
         deleteButton.setImage(UIImage(systemName: "delete.left", withConfiguration: symbols), for: .normal)
         globeButton.setImage(UIImage(systemName: "globe", withConfiguration: symbols), for: .normal)
         for (category, button) in categoryButtons {
-            button.setImage(UIImage(systemName: category.symbolName, withConfiguration: symbols), for: .normal)
+            button.setImage(UIImage(systemName: category.symbolName), for: .normal)
         }
         for button in [lettersButton, deleteButton, globeButton] { button.tintColor = theme.backgroundText.uiColor }
         highlight.backgroundColor = theme.palette.accent.uiColor
@@ -83,8 +86,11 @@ final class EmojiCategoryBar: UIView {
         }
         guard let selected, let button = categoryButtons[selected], button.frame.width > 0 else { return }
         let changes = {
-            self.highlight.frame = button.frame.insetBy(dx: 3, dy: 5)
-            self.highlight.layer.cornerRadius = self.highlight.frame.height / 2
+            // A pill where there is room and a circle where there is not.
+            let height = button.frame.height - 10
+            let width = max(button.frame.width - 6, min(height, button.frame.width + 4))
+            self.highlight.frame = CGRect(x: button.frame.midX - width / 2, y: 5, width: width, height: height)
+            self.highlight.layer.cornerRadius = min(width, height) / 2
         }
         if animated, !UIAccessibility.isReduceMotionEnabled {
             UIView.animate(withDuration: 0.28, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0,
@@ -97,7 +103,7 @@ final class EmojiCategoryBar: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let side: CGFloat = 52, height = bounds.height
+        let side: CGFloat = bounds.width < 500 ? 46 : 52, height = bounds.height
         lettersButton.frame = CGRect(x: 0, y: 0, width: side, height: height)
         globeButton.isHidden = !showsGlobe
         globeButton.frame = CGRect(x: side, y: 0, width: showsGlobe ? 40 : 0, height: height)
@@ -105,11 +111,13 @@ final class EmojiCategoryBar: UIView {
         let start = globeButton.frame.maxX
         scrollView.frame = CGRect(x: start, y: 0, width: max(0, deleteButton.frame.minX - start), height: height)
         let categories = EmojiCategory.allCases
-        let width = max(36, min(64, scrollView.bounds.width / CGFloat(categories.count)))
+        let width = max(Self.minimumButtonWidth, min(64, scrollView.bounds.width / CGFloat(categories.count)))
+        let symbols = UIImage.SymbolConfiguration(pointSize: width < 32 ? 14 : 17, weight: .medium)
         let total = width * CGFloat(categories.count)
         let offset = max(0, (scrollView.bounds.width - total) / 2)
         for (index, category) in categories.enumerated() {
             categoryButtons[category]?.frame = CGRect(x: offset + CGFloat(index) * width, y: 0, width: width, height: height)
+            categoryButtons[category]?.setPreferredSymbolConfiguration(symbols, forImageIn: .normal)
         }
         scrollView.contentSize = CGSize(width: max(total, scrollView.bounds.width), height: height)
         updateSelection(animated: false)

@@ -5,12 +5,19 @@ final class KeyboardBackgroundView: UIView {
     /// Set outside a keyboard extension, where no system keyboard material exists to show through.
     var imitatesSystemBackdrop = false
 
+    /// The radius of the panel that iOS 26 draws behind a keyboard on iPhone. On iPad the
+    /// shortcut bar covers the panel's corners, and earlier versions use square ones.
+    private static let panelCornerRadius: CGFloat = 27
+
     private let gradient = CAGradientLayer()
     private let blur = UIVisualEffectView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         isUserInteractionEnabled = false
+        clipsToBounds = true
+        layer.cornerCurve = .continuous
+        layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         blur.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(blur)
         layer.addSublayer(gradient)
@@ -36,6 +43,9 @@ final class KeyboardBackgroundView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        if #available(iOS 26, *), !imitatesSystemBackdrop, traitCollection.userInterfaceIdiom == .phone {
+            layer.cornerRadius = Self.panelCornerRadius
+        }
         blur.frame = bounds
         CATransaction.begin()
         CATransaction.setDisableActions(true)

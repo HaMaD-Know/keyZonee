@@ -203,6 +203,20 @@ final class KeyboardViewTests: XCTestCase {
         }
     }
 
+    func testEveryEmojiCategoryIsVisibleOnIPhone() throws {
+        for width in [375, 390, 402, 440] as [CGFloat] {
+            let bar = EmojiCategoryBar(frame: CGRect(x: 0, y: 0, width: width, height: 40))
+            bar.layoutIfNeeded()
+            let scroll = try XCTUnwrap(bar.subviews.compactMap { $0 as? UIScrollView }.first)
+            let buttons = scroll.subviews.filter { $0.accessibilityIdentifier?.hasPrefix("category-") == true }
+            XCTAssertEqual(buttons.count, EmojiCategory.allCases.count)
+            for button in buttons {
+                XCTAssertTrue(scroll.bounds.insetBy(dx: -0.01, dy: 0).contains(button.frame), "\(width) \(button.accessibilityIdentifier ?? "")")
+                XCTAssertGreaterThanOrEqual(button.frame.width, 25)
+            }
+        }
+    }
+
     /// Saves what every theme really looks like; CI publishes these pictures.
     func testRendersEveryTheme() throws {
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
