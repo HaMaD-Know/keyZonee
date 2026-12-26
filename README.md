@@ -66,9 +66,9 @@ There is no networking code, no analytics and no stored typing, and the build fa
 
 | Check | Where it runs |
 | --- | --- |
-| Compiles for physical iPhones and iPads (arm64, iOS 17+) | Every push, on GitHub Actions |
-| Unit tests for typing, corrections, emoji, themes, layouts and settings | Every push, iPhone and iPad simulators |
-| Keyboard added in Settings and used in real text fields | Every push, iPhone and iPad simulators |
+| Compiles for physical iPhones and iPads (arm64, iOS 17+) | Every push to `main`, pull request and release, on GitHub Actions |
+| Unit tests for typing, corrections, emoji, themes, layouts and settings | The same, on iPhone and iPad simulators |
+| Keyboard added in Settings and used in real text fields | The same, on iPhone and iPad simulators |
 | Physical devices | **Not yet tested** |
 
 The simulators run the newest iOS on the build machine. iOS 17 is supported by the compiler settings but has not been run.
