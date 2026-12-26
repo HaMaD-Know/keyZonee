@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   sign:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     env:
       CERTIFICATE_BASE64: ${{ secrets.SIGNING_CERTIFICATE_P12_BASE64 }}

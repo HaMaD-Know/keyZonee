@@ -128,8 +128,9 @@ final class KeyZoneeUITests: XCTestCase {
         // Keep going after a lost key press, to learn whether later ones arrive.
         continueAfterFailure = true
         let email = app.textFields["email-field"], address = app.textFields["url-field"]
-        for (index, letter) in "abc".enumerated() {
-            let expected = String("abc".prefix(index + 1))
+        let letters = "abcdef"
+        for (index, letter) in letters.enumerated() {
+            let expected = String(letters.prefix(index + 1))
             email.tap()
             XCTAssertTrue(key("char-@").waitForExistence(timeout: 10))
             type(String(letter))
