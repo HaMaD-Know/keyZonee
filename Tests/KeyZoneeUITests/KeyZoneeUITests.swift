@@ -1,0 +1,236 @@
+import XCTest
+
+/// Drives the installed app and the real keyboard extension, the way a person would: the
+/// keyboard is added in Settings, chosen with the globe key and used in ordinary text fields.
+final class KeyZoneeUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        app = XCUIApplication()
+    }
+
+    // MARK: App
+
+    func testAppScreens() {
+        app.launch()
+        XCTAssertTrue(app.staticTexts["activation-status"].waitForExistence(timeout: 20))
+        snapshot("app-home")
+
+        openTab("Themes")
+        XCTAssertTrue(app.buttons["theme-card-ocean"].waitForExistence(timeout: 10))
+        app.buttons["theme-card-ocean"].tap()
+        snapshot("app-themes")
+        let customise = app.buttons["customise-theme"]
+        scroll(to: customise)
+        customise.tap()
+        XCTAssertTrue(app.navigationBars["Customise Ocean"].waitForExistence(timeout: 10))
+        snapshot("app-theme-editor")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        openTab("Emoji")
+        XCTAssertTrue(app.buttons["add-favourite"].waitForExistence(timeout: 10))
+        openTab("Keyboard")
+        XCTAssertTrue(app.switches["Autocorrection"].waitForExistence(timeout: 10))
+        snapshot("app-keyboard-settings")
+        openTab("About")
+        XCTAssertTrue(app.staticTexts["app-version"].waitForExistence(timeout: 10))
+        app.buttons["Privacy policy"].tap()
+        XCTAssertTrue(app.navigationBars["Privacy policy"].waitForExistence(timeout: 10))
+
+        // Leave the default theme behind for the other tests.
+        openTab("Themes")
+        scroll(to: app.buttons["theme-card-system"])
+        app.buttons["theme-card-system"].tap()
+    }
+
+    // MARK: Keyboard extension
+
+    func testKeyboardExtensionInRealTextFields() throws {
+        try enableKeyboard()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["activation-status"].waitForExistence(timeout: 20))
+        XCTAssertEqual(app.staticTexts["activation-status"].label, "Keyboard is enabled")
+
+        let field = try openTypingField()
+        try switchToKeyZonee()
+        snapshot("extension-letters")
+
+        type("hello")
+        expect(field, "Hello")
+        key("space").tap()
+        type("teh")
+        key("space").tap()
+        expect(field, "Hello the ")
+        key("backspace").tap()
+        expect(field, "Hello teh")
+        key("space").tap()
+
+        key("page").tap()
+        snapshot("extension-numbers")
+        type("42")
+        key("page").tap()
+        expect(field, "Hello teh 42")
+
+        // Accented letters appear after touching and holding.
+        key("char-e").press(forDuration: 0.9)
+        expect(field, "Hello teh 42e")
+
+        key("emoji").tap()
+        let grinning = element("emoji-😀")
+        XCTAssertTrue(grinning.waitForExistence(timeout: 10))
+        snapshot("extension-emoji")
+        grinning.tap()
+        expect(field, "Hello teh 42e😀")
+
+        element("emoji-search").tap()
+        XCTAssertTrue(key("char-p").waitForExistence(timeout: 10))
+        type("pizza")
+        let pizza = element("emoji-🍕")
+        XCTAssertTrue(pizza.waitForExistence(timeout: 10))
+        snapshot("extension-emoji-search")
+        pizza.tap()
+        expect(field, "Hello teh 42e😀🍕")
+        element("emoji-search-done").tap()
+        element("emoji-letters").tap()
+        key("backspace").tap()
+        expect(field, "Hello teh 42e😀")
+
+        element("quick-settings").tap()
+        XCTAssertTrue(element("theme-midnight").waitForExistence(timeout: 10))
+        element("theme-midnight").tap()
+        snapshot("extension-quick-settings")
+        element("quick-settings-done").tap()
+        XCTAssertTrue(key("char-q").waitForExistence(timeout: 10))
+        snapshot("extension-midnight")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(key("char-q").waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1.5)
+        snapshot("extension-landscape")
+        type("ok")
+        expect(field, "Hello teh 42e😀ok")
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertTrue(key("char-q").isHittable)
+    }
+
+    func testFieldTypesAndRepeatedSwitching() throws {
+        try enableKeyboard()
+        app.launch()
+        _ = try openTypingField()
+        try switchToKeyZonee()
+
+        for _ in 0..<3 {
+            app.textFields["email-field"].tap()
+            XCTAssertTrue(key("char-@").waitForExistence(timeout: 10))
+            app.textFields["url-field"].tap()
+            XCTAssertTrue(key("char-.com").waitForExistence(timeout: 10))
+        }
+        snapshot("extension-url")
+        type("a")
+        expect(app.textFields["url-field"], "a")
+    }
+
+    // MARK: Steps
+
+    private func enableKeyboard() throws {
+        app.launch()
+        let status = app.staticTexts["activation-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 30))
+        if status.label == "Keyboard is enabled" { return }
+
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        for title in ["General", "Keyboard", "Keyboards", "Add New Keyboard"] {
+            let row = settings.descendants(matching: .any).matching(NSPredicate(
+                format: "(elementType == %d OR elementType == %d OR elementType == %d) AND label BEGINSWITH %@",
+                XCUIElement.ElementType.cell.rawValue, XCUIElement.ElementType.button.rawValue,
+                XCUIElement.ElementType.staticText.rawValue, title)).firstMatch
+            for _ in 0..<6 where !(row.waitForExistence(timeout: 4) && row.isHittable) { settings.swipeUp() }
+            guard row.exists else {
+                attach(settings.debugDescription, named: "settings-hierarchy")
+                snapshot("settings-stuck")
+                return XCTFail("could not find “\(title)” in Settings")
+            }
+            row.tap()
+        }
+        let entry = settings.staticTexts["KeyZonee"].firstMatch
+        for _ in 0..<4 where !(entry.waitForExistence(timeout: 4) && entry.isHittable) { settings.swipeUp() }
+        snapshot("settings-add-keyboard")
+        entry.tap()
+        Thread.sleep(forTimeInterval: 2)
+        snapshot("settings-keyboards")
+        settings.terminate()
+    }
+
+    private func openTypingField() throws -> XCUIElement {
+        let link = app.buttons["open-typing-test"]
+        XCTAssertTrue(app.staticTexts["activation-status"].waitForExistence(timeout: 20))
+        scroll(to: link)
+        link.tap()
+        let field = app.descendants(matching: .any)["typing-field"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        return field
+    }
+
+    private func switchToKeyZonee() throws {
+        for _ in 0..<6 {
+            if key("char-q").waitForExistence(timeout: 4) { return }
+            let tip = app.buttons["Continue"]
+            if tip.exists { tip.tap() }
+            let globe = app.buttons["Next keyboard"].firstMatch
+            guard globe.waitForExistence(timeout: 6) else { break }
+            globe.tap()
+        }
+        attach(app.debugDescription, named: "keyboard-hierarchy")
+        snapshot("switch-failed")
+        XCTFail("KeyZonee did not appear")
+    }
+
+    private func type(_ text: String) {
+        for character in text { key("char-\(character)").tap() }
+    }
+
+    private func key(_ id: String) -> XCUIElement { element(id) }
+
+    private func element(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    private func expect(_ field: XCUIElement, _ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let matches = NSPredicate(format: "value == %@", text)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: matches, object: field)], timeout: 8)
+        if result != .completed {
+            snapshot("unexpected-text")
+            XCTFail("expected “\(text)” but the field contains “\(field.value as? String ?? "nil")”", file: file, line: line)
+        }
+    }
+
+    private func openTab(_ name: String) {
+        let button = app.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10), name)
+        button.tap()
+    }
+
+    private func scroll(to element: XCUIElement) {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
+    }
+
+    private func snapshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func attach(_ text: String, named name: String) {
+        let attachment = XCTAttachment(string: text)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "emojiVersion": "18.0",
+  "cldrVersion": "49.1.0",
+  "sequenceCount": 3963,
+  "categories": {
+    "smileys": 172,
+    "people": 390,
+    "animals": 161,
+    "food": 132,
+    "travel": 221,
+    "activities": 85,
+    "objects": 268,
+    "symbols": 224,
+    "flags": 270
+  }
+}

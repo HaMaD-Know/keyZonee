@@ -1,0 +1,73 @@
+# Optional. Produces an installable IPA using signing credentials you store as secrets.
+# See "Signing" in README.md. Nothing else in this repository needs these secrets.
+name: Sign iOS (optional)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      CERTIFICATE_BASE64: ${{ secrets.SIGNING_CERTIFICATE_P12_BASE64 }}
+      CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+      APP_PROFILE_BASE64: ${{ secrets.APP_PROVISIONING_PROFILE_BASE64 }}
+      KEYBOARD_PROFILE_BASE64: ${{ secrets.KEYBOARD_PROVISIONING_PROFILE_BASE64 }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=0
+          for name in CERTIFICATE_BASE64 CERTIFICATE_PASSWORD APP_PROFILE_BASE64 KEYBOARD_PROFILE_BASE64; do
+            [ -n "${!name}" ] || { echo "::error::A signing secret is missing ($name). See Signing in README.md."; missing=1; }
+          done
+          exit $missing
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Compile and package
+        run: |
+          xcodebuild build -project KeyZonee.xcodeproj -scheme KeyZonee -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/release -quiet \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          Scripts/package_ipa.sh build/release/Build/Products/Release-iphoneos/KeyZonee.app build/ipa
+
+      - name: Sign
+        run: |
+          secrets="$RUNNER_TEMP/signing"
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          mkdir -p "$secrets"
+          echo "$CERTIFICATE_BASE64" | base64 --decode > "$secrets/certificate.p12"
+          echo "$APP_PROFILE_BASE64" | base64 --decode > "$secrets/app.mobileprovision"
+          echo "$KEYBOARD_PROFILE_BASE64" | base64 --decode > "$secrets/keyboard.mobileprovision"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$secrets/certificate.p12" -P "$CERTIFICATE_PASSWORD" -k "$keychain" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/[0-9A-F]{40}/ { print $2; exit }')
+          [ -n "$identity" ] || { echo "::error::The certificate contains no valid signing identity"; exit 1; }
+          Scripts/sign_ipa.sh build/ipa/KeyZonee.ipa "$identity" \
+            "$secrets/app.mobileprovision" "$secrets/keyboard.mobileprovision" build/signed/KeyZonee-signed.ipa
+          python3 Scripts/verify_ipa.py build/signed/KeyZonee-signed.ipa --signed
+
+      - name: Remove credentials
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/signing"
+
+      # Artifacts of public repositories can be downloaded by anyone who is signed in to
+      # GitHub. The IPA contains your provisioning profiles, so keep it only briefly.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KeyZonee-signed
+          path: build/signed/KeyZonee-signed.ipa
+          retention-days: 1

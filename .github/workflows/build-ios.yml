@@ -1,0 +1,157 @@
+name: Build iOS
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# Nothing here can write to the repository; only the release job asks for more.
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    name: Compile and package
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Inspect Xcode
+        run: |
+          mkdir -p build/logs
+          { sw_vers; xcode-select -p; xcodebuild -version; xcodebuild -showsdks; swift --version; ls -d /Applications/Xcode*.app; } 2>&1 | tee build/logs/xcode.log
+
+      - name: Validate project and targets
+        run: |
+          plutil -lint KeyZonee.xcodeproj/project.pbxproj KeyZonee/Info.plist KeyboardExtension/Info.plist \
+            KeyZonee/KeyZonee.entitlements KeyboardExtension/KeyboardExtension.entitlements Shared/PrivacyInfo.xcprivacy
+          xcodebuild -list -json -project KeyZonee.xcodeproj | tee build/logs/project.json
+          python3 - <<'PY'
+          import json
+          project = json.load(open("build/logs/project.json"))["project"]
+          expected = {"KeyZonee", "KeyboardExtension", "KeyZoneeTests", "KeyZoneeUITests"}
+          assert set(project["targets"]) == expected, project["targets"]
+          assert "KeyZonee" in project["schemes"], project["schemes"]
+          PY
+
+      - name: Check that there is no networking code
+        run: |
+          if grep -rnE "URLSession|NWConnection|CFSocket|WKWebView|import (Network|WebKit)" --include='*.swift' KeyZonee KeyboardExtension Shared; then
+            echo "::error::KeyZonee must not contain networking or web view code"; exit 1
+          fi
+
+      - name: Resolve dependencies
+        run: xcodebuild -resolvePackageDependencies -project KeyZonee.xcodeproj -scheme KeyZonee
+
+      - name: Compile Release for iOS devices
+        run: |
+          set -o pipefail
+          xcodebuild build -project KeyZonee.xcodeproj -scheme KeyZonee -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/logs/release.log | grep -E --line-buffered "error:|warning:|\*\* |^(Ld|CompileAssetCatalog|ProcessInfoPlist)"
+
+      - name: Package KeyZonee.ipa
+        run: Scripts/package_ipa.sh build/release/Build/Products/Release-iphoneos/KeyZonee.app build/ipa
+
+      - name: Verify the IPA
+        run: |
+          python3 Scripts/verify_ipa.py build/ipa/KeyZonee.ipa | tee build/logs/verify.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Summarise
+        run: |
+          {
+            echo "### KeyZonee.ipa"
+            echo "- Size: $(stat -f %z build/ipa/KeyZonee.ipa) bytes"
+            echo "- SHA-256: \`$(cut -d' ' -f1 build/ipa/KeyZonee.ipa.sha256)\`"
+            echo "- Not signed by Apple or any developer. It must be signed before it can be installed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KeyZonee-ipa
+          path: |
+            build/ipa/KeyZonee.ipa
+            build/ipa/KeyZonee.ipa.sha256
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: build-logs
+          path: build/logs
+
+  test:
+    name: ${{ matrix.bundle }} on ${{ matrix.device }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
+        bundle: [KeyZoneeTests, KeyZoneeUITests]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Run tests
+        run: Scripts/run_tests.sh "${{ matrix.device }}" "${{ matrix.bundle }}" build/results
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: results-${{ matrix.device }}-${{ matrix.bundle }}
+          path: build/results
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: KeyZonee-ipa
+          path: release
+
+      - name: Check version and checksum
+        run: |
+          (cd release && sha256sum --check KeyZonee.ipa.sha256)
+          python3 Scripts/verify_ipa.py release/KeyZonee.ipa
+          python3 - <<'PY'
+          import os, plistlib, zipfile
+          with zipfile.ZipFile("release/KeyZonee.ipa") as ipa:
+              version = plistlib.loads(ipa.read("Payload/KeyZonee.app/Info.plist"))["CFBundleShortVersionString"]
+          assert os.environ["GITHUB_REF_NAME"] == f"v{version}", f"the tag does not match version {version}"
+          PY
+
+      - name: Write release notes
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '/^## /{p=index($0,"## "v)==1; next} p' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "CHANGELOG.md has no entry for $version" >&2; exit 1; }
+          printf '\n---\nSHA-256: `%s`\n' "$(cut -d' ' -f1 release/KeyZonee.ipa.sha256)" >> notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/KeyZonee.ipa release/KeyZonee.ipa.sha256 \
+            --repo "$GITHUB_REPOSITORY" --title "KeyZonee ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

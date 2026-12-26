@@ -1,0 +1,224 @@
+🏧	0.6	ATM sign	
+🚮	1.0	litter in bin sign	
+🚰	1.0	potable water	
+♿	0.6	wheelchair symbol	
+🚹	0.6	men’s room	
+🚺	0.6	women’s room	
+🚻	0.6	restroom	
+🚼	0.6	baby symbol	
+🚾	0.6	water closet	
+🛂	1.0	passport control	
+🛃	1.0	customs	
+🛄	1.0	baggage claim	
+🛅	1.0	left luggage	
+⚠️	0.6	warning	
+🚸	1.0	children crossing	
+⛔	0.6	no entry	
+🚫	0.6	prohibited	
+🚳	1.0	no bicycles	
+🚭	0.6	no smoking	
+🚯	1.0	no littering	
+🚱	1.0	non-potable water	
+🚷	1.0	no pedestrians	
+📵	1.0	no mobile phones	
+🔞	0.6	no one under eighteen	
+☢️	1.0	radioactive	
+☣️	1.0	biohazard	
+⬆️	0.6	up arrow	
+↗️	0.6	up-right arrow	
+➡️	0.6	right arrow	
+↘️	0.6	down-right arrow	
+⬇️	0.6	down arrow	
+↙️	0.6	down-left arrow	
+⬅️	0.6	left arrow	
+↖️	0.6	up-left arrow	
+↕️	0.6	up-down arrow	
+↔️	0.6	left-right arrow	
+↩️	0.6	right arrow curving left	
+↪️	0.6	left arrow curving right	
+⤴️	0.6	right arrow curving up	
+⤵️	0.6	right arrow curving down	
+🔃	0.6	clockwise vertical arrows	
+🔄	1.0	counterclockwise arrows button	
+🔙	0.6	BACK arrow	
+🔚	0.6	END arrow	
+🔛	0.6	ON! arrow	
+🔜	0.6	SOON arrow	
+🔝	0.6	TOP arrow	
+🛐	1.0	place of worship	
+⚛️	1.0	atom symbol	
+🕉️	0.7	om	
+✡️	0.7	star of David	
+☸️	0.7	wheel of dharma	
+☯️	0.7	yin yang	
+✝️	0.7	latin cross	
+☦️	1.0	orthodox cross	
+☪️	0.7	star and crescent	
+☮️	1.0	peace symbol	
+🕎	1.0	menorah	
+🔯	0.6	dotted six-pointed star	
+🪯	15.0	khanda	
+♈	0.6	Aries	
+♉	0.6	Taurus	
+♊	0.6	Gemini	
+♋	0.6	Cancer	
+♌	0.6	Leo	
+♍	0.6	Virgo	
+♎	0.6	Libra	
+♏	0.6	Scorpio	
+♐	0.6	Sagittarius	
+♑	0.6	Capricorn	
+♒	0.6	Aquarius	
+♓	0.6	Pisces	
+⛎	0.6	Ophiuchus	
+🔀	1.0	shuffle tracks button	
+🔁	1.0	repeat button	
+🔂	1.0	repeat single button	
+▶️	0.6	play button	
+⏩	0.6	fast-forward button	
+⏭️	0.7	next track button	
+⏯️	1.0	play or pause button	
+◀️	0.6	reverse button	
+⏪	0.6	fast reverse button	
+⏮️	0.7	last track button	
+🔼	0.6	upwards button	
+⏫	0.6	fast up button	
+🔽	0.6	downwards button	
+⏬	0.6	fast down button	
+⏸️	0.7	pause button	
+⏹️	0.7	stop button	
+⏺️	0.7	record button	
+⏏️	1.0	eject button	
+🎦	0.6	cinema	
+🔅	1.0	dim button	
+🔆	1.0	bright button	
+📶	0.6	antenna bars	
+🛜	15.0	wireless	
+📳	0.6	vibration mode	
+📴	0.6	mobile phone off	
+♀️	4.0	female sign	
+♂️	4.0	male sign	
+⚧️	13.0	transgender symbol	
+✖️	0.6	multiply	
+➕	0.6	plus	
+➖	0.6	minus	
+➗	0.6	divide	
+🟰	14.0	heavy equals sign	
+♾️	11.0	infinity	
+‼️	0.6	double exclamation mark	
+⁉️	0.6	exclamation question mark	
+❓	0.6	red question mark	
+❔	0.6	white question mark	
+❕	0.6	white exclamation mark	
+❗	0.6	red exclamation mark	
+〰️	0.6	wavy dash	
+💱	0.6	currency exchange	
+💲	0.6	heavy dollar sign	
+⚕️	4.0	medical symbol	
+♻️	0.6	recycling symbol	
+⚜️	1.0	fleur-de-lis	
+🔱	0.6	trident emblem	
+📛	0.6	name badge	
+🔰	0.6	Japanese symbol for beginner	
+⭕	0.6	hollow red circle	
+✅	0.6	check mark button	
+☑️	0.6	check box with check	
+✔️	0.6	check mark	
+❌	0.6	cross mark	
+❎	0.6	cross mark button	
+➰	0.6	curly loop	
+➿	1.0	double curly loop	
+〽️	0.6	part alternation mark	
+✳️	0.6	eight-spoked asterisk	
+✴️	0.6	eight-pointed star	
+❇️	0.6	sparkle	
+©️	0.6	copyright	
+®️	0.6	registered	
+™️	0.6	trade mark	
+🫟	16.0	splatter	
+#️⃣	0.6	keycap: #	
+*️⃣	2.0	keycap: *	
+0️⃣	0.6	keycap: 0	
+1️⃣	0.6	keycap: 1	
+2️⃣	0.6	keycap: 2	
+3️⃣	0.6	keycap: 3	
+4️⃣	0.6	keycap: 4	
+5️⃣	0.6	keycap: 5	
+6️⃣	0.6	keycap: 6	
+7️⃣	0.6	keycap: 7	
+8️⃣	0.6	keycap: 8	
+9️⃣	0.6	keycap: 9	
+🔟	0.6	keycap: 10	
+🔠	0.6	input latin uppercase	
+🔡	0.6	input latin lowercase	
+🔢	0.6	input numbers	
+🔣	0.6	input symbols	
+🔤	0.6	input latin letters	
+🅰️	0.6	A button (blood type)	
+🆎	0.6	AB button (blood type)	
+🅱️	0.6	B button (blood type)	
+🆑	0.6	CL button	
+🆒	0.6	COOL button	
+🆓	0.6	FREE button	
+ℹ️	0.6	information	
+🆔	0.6	ID button	
+Ⓜ️	0.6	circled M	
+🆕	0.6	NEW button	
+🆖	0.6	NG button	
+🅾️	0.6	O button (blood type)	
+🆗	0.6	OK button	
+🅿️	0.6	P button	
+🆘	0.6	SOS button	
+🆙	0.6	UP! button	
+🆚	0.6	VS button	
+🈁	0.6	Japanese “here” button	
+🈂️	0.6	Japanese “service charge” button	
+🈷️	0.6	Japanese “monthly amount” button	
+🈶	0.6	Japanese “not free of charge” button	
+🈯	0.6	Japanese “reserved” button	
+🉐	0.6	Japanese “bargain” button	
+🈹	0.6	Japanese “discount” button	
+🈚	0.6	Japanese “free of charge” button	
+🈲	0.6	Japanese “prohibited” button	
+🉑	0.6	Japanese “acceptable” button	
+🈸	0.6	Japanese “application” button	
+🈴	0.6	Japanese “passing grade” button	
+🈳	0.6	Japanese “vacancy” button	
+㊗️	0.6	Japanese “congratulations” button	
+㊙️	0.6	Japanese “secret” button	
+🈺	0.6	Japanese “open for business” button	
+🈵	0.6	Japanese “no vacancy” button	
+🔴	0.6	red circle	
+🟠	12.0	orange circle	
+🟡	12.0	yellow circle	
+🟢	12.0	green circle	
+🔵	0.6	blue circle	
+🟣	12.0	purple circle	
+🟤	12.0	brown circle	
+⚫	0.6	black circle	
+⚪	0.6	white circle	
+🟥	12.0	red square	
+🟧	12.0	orange square	
+🟨	12.0	yellow square	
+🟩	12.0	green square	
+🟦	12.0	blue square	
+🟪	12.0	purple square	
+🟫	12.0	brown square	
+⬛	0.6	black large square	
+⬜	0.6	white large square	
+◼️	0.6	black medium square	
+◻️	0.6	white medium square	
+◾	0.6	black medium-small square	
+◽	0.6	white medium-small square	
+▪️	0.6	black small square	
+▫️	0.6	white small square	
+🔶	0.6	large orange diamond	
+🔷	0.6	large blue diamond	
+🔸	0.6	small orange diamond	
+🔹	0.6	small blue diamond	
+🔺	0.6	red triangle pointed up	
+🔻	0.6	red triangle pointed down	
+💠	0.6	diamond with a dot	
+🔘	0.6	radio button	
+🔳	0.6	white square button	
+🔲	0.6	black square button	

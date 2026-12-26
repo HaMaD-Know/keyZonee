@@ -1,0 +1,27 @@
+# Words KeyZonee always capitalises. Words that are also ordinary lowercase
+# English words (may, march, polish, turkey, china as porcelain, ...) are left out
+# unless the capitalised sense clearly dominates.
+i monday tuesday wednesday thursday friday saturday sunday
+january february april june july august september october november december
+christmas easter halloween hanukkah ramadan diwali thanksgiving
+english british american african asian european french german spanish italian portuguese
+russian japanese korean chinese arabic hindi indian pakistani bangladeshi canadian australian
+mexican brazilian irish scottish welsh dutch swedish norwegian danish finnish greek turkish
+egyptian israeli iranian iraqi saudi vietnamese thai indonesian filipino malaysian ukrainian
+america africa asia europe australia canada mexico brazil argentina chile peru colombia
+england scotland wales ireland britain france germany spain italy portugal russia ukraine
+japan korea china india pakistan bangladesh nepal afghanistan iran iraq israel egypt
+morocco nigeria kenya ethiopia ghana indonesia malaysia singapore thailand vietnam philippines
+sweden norway denmark finland iceland poland austria switzerland belgium netherlands greece
+qatar kuwait bahrain oman lebanon syria yemen
+london paris berlin madrid rome lisbon dublin edinburgh glasgow manchester liverpool birmingham
+amsterdam brussels vienna prague warsaw budapest athens moscow istanbul dubai cairo
+tokyo osaka kyoto seoul beijing shanghai delhi mumbai bangalore karachi lahore islamabad dhaka
+chicago boston seattle houston dallas philadelphia detroit atlanta miami denver
+california texas florida washington oregon nevada arizona colorado michigan ohio
+toronto vancouver montreal ottawa sydney melbourne brisbane perth auckland wellington
+christian christianity islam islamic muslim muslims jewish judaism buddhist buddhism hindu hinduism
+bible quran allah jesus
+google youtube facebook twitter instagram microsoft amazon netflix wikipedia android samsung
+john david michael james robert william richard thomas charles joseph daniel matthew anthony
+elizabeth jennifer jessica sarah

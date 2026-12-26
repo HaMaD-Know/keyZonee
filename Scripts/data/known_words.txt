@@ -1,0 +1,21 @@
+# Names, brands and informal words that must be accepted as typed. They get a low
+# frequency, so they are valid without crowding out ordinary suggestions.
+# Names (always capitalised):
+[capitalized]
+aaliyah aarav aditya ahmed ahmad aisha akira alejandro ali alicia amina amir ananya andrea andrei anika anita arjun
+ayesha beatriz bilal carlos carmen chen chiara chloe dmitri diego elena emily emma eva fatima fatimah fernando
+francesca gabriel giovanni giulia hamad hamed hamid hamza hana hannah hasan hassan hiroshi hussain hussein ibrahim
+imran ines ingrid isabella ismail ivan jamal jamil jamila javier jose juan julia kamran karim katarina kavya kenji khalid khan
+kumar laila lars layla leila leon liam lina logan lucia luis mahmoud maria mariam marta mateo maya mehmet
+mia miguel mohamed mohammad mohammed muhammad mustafa nadia naomi natalia nikhil nina noah noor nora olga olivia omar
+pablo patel paula pedro priya rahul raj ravi ricardo rohan rosa saad salman samir sana sanjay sara sarita sergei
+shreya singh sofia sophia sophie stefan sunita tariq usman vikram wei xavier yasmin yuki yusuf zainab zara zoe
+netflix spotify tiktok snapchat linkedin reddit whatsapp paypal uber airbnb github pinterest telegram discord
+ebay tesla nvidia chatgpt bluetooth lego ikea nike adidas toyota hyundai porsche ferrari
+eid ramadhan covid
+[plain]
+ios ipados macos xcode vlog vlogs vlogger tonite selfies podcasts livestream unfollow unfriend hashtag hashtags
+screenshot screenshots emojis login logout signup offline wifi username usernames dropdown inbox
+ppl pls plz thx msg msgs pic pics vid vids tmrw lmk ngl rn smh fyi asap diy faq gif gifs jpeg pdf url html css json
+yay yup nah meh ugh hmm hmmm aww ooh oops whoa yikes phew sup kk xx bestie bruh bffs fam vibe vibes
+sushi ramen burrito burritos taco tacos biryani naan samosa samosas hummus falafel quinoa boba latte lattes matcha

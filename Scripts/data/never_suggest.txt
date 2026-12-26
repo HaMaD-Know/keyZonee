@@ -1,0 +1,12 @@
+# Words that stay valid when typed in full, but that KeyZonee never proposes as a
+# completion, prediction or correction. A trailing * matches any word with that prefix.
+fuck* motherfuck* shit* bullshit* bitch* cunt* bastard* asshole* arsehole* asses dickhead* whore* slut*
+nigger* nigga* faggot* fag fags fagot* dyke dykes tranny trannies retard retards retarded spastic*
+kike* spic spics chink chinks gook gooks wetback* coon coons paki pakis raghead* towelhead*
+cock cocks cocksuck* dildo* blowjob* handjob* jizz* cum cums cumming wank* twat* piss* crap craps
+porn* porno* xxx hentai* milf* tits titties boobs boob pussy pussies penis* vagina* vulva* clitoris*
+rape raped raper rapes rapist* raping molest* pedophil* paedophil* incest* bestiality
+masturbat* ejaculat* orgasm* erection erections anal anus sodom* fetish* bondage
+suicide suicides suicidal kill killed killing murder* genocide* holocaust nazi nazis hitler
+cocaine heroin meth
+hamas hezbollah isis jihad* terroris* bomb bombs bomber* bombing* slave slaves slavery

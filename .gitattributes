@@ -1,0 +1,4 @@
+*.bin binary
+*.png binary
+KeyboardExtension/Resources/*.tsv linguist-generated
+KeyZonee.xcodeproj/project.pbxproj linguist-generated
