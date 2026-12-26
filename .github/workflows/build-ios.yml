@@ -2,7 +2,7 @@ name: Build iOS
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -153,6 +153,14 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release/KeyZonee.ipa release/KeyZonee.ipa.sha256 \
-            --repo "$GITHUB_REPOSITORY" --title "KeyZonee ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag
+          files=(release/KeyZonee.ipa release/KeyZonee.ipa.sha256)
+          title="KeyZonee ${GITHUB_REF_NAME#v}"
+          # The release already exists when its tag was made on GitHub's Releases page.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "$title" --notes-file notes.md --verify-tag
+          fi

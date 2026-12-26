@@ -35,6 +35,6 @@ New stored data needs an update to `SettingsStore.Document`, its test and `PRIVA
 ## Releasing
 
 1. Set `VERSION` in `Scripts/generate_project.rb`, regenerate the project, and add a matching section to `CHANGELOG.md`.
-2. Merge to `main`, then push a tag such as `v1.0.1`. GitHub Actions tests, packages and publishes the release.
+2. Merge to `main`, then push a tag such as `v1.0.1`, or create a release with that tag on GitHub. GitHub Actions tests, packages and publishes the release.
 
 By contributing you agree that your work is released under the [MIT License](LICENSE).
