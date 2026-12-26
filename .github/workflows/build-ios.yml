@@ -92,26 +92,25 @@ jobs:
           path: build/logs
 
   test:
-    name: ${{ matrix.bundle }} on ${{ matrix.device }}
+    name: Test on ${{ matrix.device }}
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         device: [iPhone, iPad]
-        bundle: [KeyZoneeTests, KeyZoneeUITests]
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
       - name: Run tests
-        run: Scripts/run_tests.sh "${{ matrix.device }}" "${{ matrix.bundle }}" build/results
+        run: Scripts/run_tests.sh "${{ matrix.device }}" build/results
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: results-${{ matrix.device }}-${{ matrix.bundle }}
+          name: results-${{ matrix.device }}
           path: build/results
 
   release:
