@@ -51,7 +51,10 @@ final class KeyZoneeUITests: XCTestCase {
         try enableKeyboard()
         app.launch()
         XCTAssertTrue(app.staticTexts["activation-status"].waitForExistence(timeout: 20))
+        // A wrong status should not hide what the rest of the test has to say.
+        continueAfterFailure = true
         XCTAssertEqual(app.staticTexts["activation-status"].label, "Keyboard is enabled")
+        continueAfterFailure = false
 
         let field = try openTypingField()
         try switchToKeyZonee()
@@ -144,25 +147,41 @@ final class KeyZoneeUITests: XCTestCase {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         settings.launch()
         for title in ["General", "Keyboard", "Keyboards", "Add New Keyboard"] {
-            let row = settings.descendants(matching: .any).matching(NSPredicate(
-                format: "(elementType == %d OR elementType == %d OR elementType == %d) AND label BEGINSWITH %@",
-                XCUIElement.ElementType.cell.rawValue, XCUIElement.ElementType.button.rawValue,
-                XCUIElement.ElementType.staticText.rawValue, title)).firstMatch
-            for _ in 0..<6 where !(row.waitForExistence(timeout: 4) && row.isHittable) { settings.swipeUp() }
-            guard row.exists else {
-                attach(settings.debugDescription, named: "settings-hierarchy")
-                snapshot("settings-stuck")
-                return XCTFail("could not find “\(title)” in Settings")
+            // The list of keyboards already has KeyZonee when an earlier test added it.
+            if title == "Add New Keyboard", row("KeyZonee", in: settings).waitForExistence(timeout: 3) {
+                return settings.terminate()
             }
-            row.tap()
+            try tapRow(title, in: settings)
         }
-        let entry = settings.staticTexts["KeyZonee"].firstMatch
-        for _ in 0..<4 where !(entry.waitForExistence(timeout: 4) && entry.isHittable) { settings.swipeUp() }
-        snapshot("settings-add-keyboard")
-        entry.tap()
+        try tapRow("KeyZonee", in: settings)
+        XCTAssertTrue(row("KeyZonee", in: settings).waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 2)
         snapshot("settings-keyboards")
         settings.terminate()
+    }
+
+    /// A list row, never the page title: iOS calls the page that holds the Keyboards row “Keyboards” too.
+    private func row(_ title: String, in settings: XCUIApplication) -> XCUIElement {
+        let label = NSPredicate(format: "label BEGINSWITH %@ AND identifier != 'BackButton'", title)
+        let candidates = [
+            settings.cells.matching(label).firstMatch,
+            settings.cells.descendants(matching: .any).matching(label).firstMatch,
+            settings.buttons.matching(label).firstMatch
+        ]
+        return candidates.first(where: \.exists) ?? candidates[0]
+    }
+
+    private func tapRow(_ title: String, in settings: XCUIApplication) throws {
+        _ = settings.cells.firstMatch.waitForExistence(timeout: 20)
+        Thread.sleep(forTimeInterval: 1.5)
+        for _ in 0..<7 {
+            let target = row(title, in: settings)
+            if target.waitForExistence(timeout: 2), target.isHittable { return target.tap() }
+            settings.swipeUp()
+        }
+        attach(settings.debugDescription, named: "settings-hierarchy")
+        snapshot("settings-stuck")
+        XCTFail("could not find “\(title)” in Settings")
     }
 
     private func openTypingField() throws -> XCUIElement {
@@ -176,15 +195,21 @@ final class KeyZoneeUITests: XCTestCase {
         return field
     }
 
+    /// Picks KeyZonee from the menu behind the globe key, or steps through the keyboards.
     private func switchToKeyZonee() throws {
-        for _ in 0..<6 {
-            if key("char-q").waitForExistence(timeout: 4) { return }
+        for attempt in 0..<6 {
+            if key("char-q").waitForExistence(timeout: 5) { return }
             let tip = app.buttons["Continue"]
             if tip.exists { tip.tap() }
-            let globe = app.buttons["Next keyboard"].firstMatch
+            let globe = app.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', 'Next Keyboard', 'ABC', 'letters'}")).firstMatch
             guard globe.waitForExistence(timeout: 6) else { break }
-            globe.tap()
+            guard attempt == 0 else { globe.tap(); continue }
+            snapshot("system-keyboard")
+            globe.press(forDuration: 1.2)
+            let choice = app.tables.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'KeyZonee'")).firstMatch
+            if choice.waitForExistence(timeout: 4) { snapshot("globe-menu"); choice.tap() }
         }
+        if key("char-q").waitForExistence(timeout: 5) { return }
         attach(app.debugDescription, named: "keyboard-hierarchy")
         snapshot("switch-failed")
         XCTFail("KeyZonee did not appear")
@@ -216,8 +241,10 @@ final class KeyZoneeUITests: XCTestCase {
     }
 
     private func scroll(to element: XCUIElement) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
+        for step in 0..<16 {
+            if element.exists, element.isHittable { return }
+            if step < 8 { app.swipeUp(velocity: .slow) } else { app.swipeDown(velocity: .slow) }
+        }
     }
 
     private func snapshot(_ name: String) {

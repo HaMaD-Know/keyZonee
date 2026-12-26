@@ -3,7 +3,7 @@ import Foundation
 /// Whether the user has added KeyZonee in Settings.
 enum KeyboardActivation {
     case enabled, disabled
-    /// iOS did not provide the list of keyboards.
+    /// iOS did not provide the list of keyboards, which is normal until the user first changes it.
     case unknown
 
     /// iOS mirrors the list of active keyboards into every app's defaults. There is no

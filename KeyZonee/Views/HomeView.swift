@@ -90,7 +90,7 @@ struct HomeView: View {
         switch model.activation {
         case .enabled: "checkmark.circle.fill"
         case .disabled: "circle.dashed"
-        case .unknown: "questionmark.circle"
+        case .unknown: "keyboard"
         }
     }
 
@@ -106,7 +106,7 @@ struct HomeView: View {
         switch model.activation {
         case .enabled: "Keyboard is enabled"
         case .disabled: "Keyboard is not enabled yet"
-        case .unknown: "Keyboard status unavailable"
+        case .unknown: "Keyboard not detected yet"
         }
     }
 
@@ -114,7 +114,7 @@ struct HomeView: View {
         switch model.activation {
         case .enabled: "Touch and hold the globe key in any app to switch to it."
         case .disabled: "Follow the steps below to add it."
-        case .unknown: "iOS did not say which keyboards are active. The steps below still work."
+        case .unknown: "Follow the steps below to add it. If you already have, you are ready to type."
         }
     }
 
