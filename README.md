@@ -11,7 +11,9 @@
 
 KeyZonee is a native Swift keyboard with a complete emoji keyboard, eight themes and offline corrections. It never stores or sends what you type, and it works without Full Access.
 
-<!-- screenshots -->
+<p align="center">
+  <img src="docs/images/themes.png" alt="The eight themes: System, Light, Dark, Midnight, Glass, Ocean, Purple and AMOLED" width="100%">
+</p>
 
 ## Features
 
