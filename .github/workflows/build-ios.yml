@@ -15,10 +15,12 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
+# The macOS jobs use Intel machines, because GitHub cancels jobs that wait 15 minutes
+# for a machine and the Apple silicon ones are often all in use. The app is arm64 either way.
 jobs:
   build:
     name: Compile and package
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
@@ -91,8 +93,6 @@ jobs:
           name: build-logs
           path: build/logs
 
-  # Intel machines, because GitHub cancels jobs that wait 15 minutes for a machine
-  # and the Apple silicon ones are often all in use.
   test:
     name: Test on ${{ matrix.device }}
     runs-on: macos-26-intel
