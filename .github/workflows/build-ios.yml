@@ -91,12 +91,16 @@ jobs:
           name: build-logs
           path: build/logs
 
+  # One machine at a time: GitHub cancels a job that waits 15 minutes for a macOS
+  # machine, which happens when several of them queue together.
   test:
     name: Test on ${{ matrix.device }}
+    needs: build
     runs-on: macos-26
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         device: [iPhone, iPad]
     steps:

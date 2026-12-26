@@ -130,6 +130,7 @@ final class KeyZoneeUITests: XCTestCase {
             XCTAssertTrue(key("char-@").waitForExistence(timeout: 10))
             app.textFields["url-field"].tap()
             XCTAssertTrue(key("char-.com").waitForExistence(timeout: 10))
+            XCTAssertGreaterThan(key("space").frame.width, key("char-q").frame.width)
         }
         snapshot("extension-url")
         type("a")

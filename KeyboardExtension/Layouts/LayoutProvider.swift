@@ -85,9 +85,10 @@ enum LayoutProvider {
         var bottom = [page(current == .letters ? .numbers : .letters, .columns(isCrowded ? 1.2 : 1.25))]
         if showsGlobe { bottom.append(KeyDefinition("globe", .nextKeyboard, width: .columns(isCrowded ? 1.1 : 1.25))) }
         bottom.append(KeyDefinition("emoji", .emoji, width: .columns(isCrowded ? 1.1 : 1.25)))
-        if isLandscape { bottom.append(KeyDefinition("left", .cursorLeft)) }
+        let showsCursorKeys = isLandscape && !isCrowded
+        if showsCursorKeys { bottom.append(KeyDefinition("left", .cursorLeft)) }
         bottom += context.0 + [space] + context.1
-        if isLandscape { bottom.append(KeyDefinition("right", .cursorRight)) }
+        if showsCursorKeys { bottom.append(KeyDefinition("right", .cursorRight)) }
         bottom.append(returnKey(.columns(isCrowded ? 1.9 : 2.25)))
         rows.append(bottom)
         return KeyboardLayout(rows: rows, columns: 10)
@@ -95,19 +96,28 @@ enum LayoutProvider {
 
     // MARK: iPad
 
-    private static func padBottomRow(page current: KeyboardPage, traits: InputTraits, showsGlobe: Bool) -> [KeyDefinition] {
+    /// - Parameters:
+    ///   - rows: the rows above, whose keys are not repeated.
+    ///   - isWide: whether there is room for the field's extra keys and the cursor keys together.
+    private static func padBottomRow(below rows: [[KeyDefinition]], page current: KeyboardPage, traits: InputTraits,
+                                     showsGlobe: Bool, isWide: Bool) -> [KeyDefinition] {
         let toggle: KeyboardPage = current == .letters ? .numbers : .letters
-        let context = current == .letters ? contextKeys(for: traits) : ([], [])
+        let existing = Set(rows.joined().map(\.id))
+        var context = current == .letters ? contextKeys(for: traits) : ([], [])
+        context.0.removeAll { existing.contains($0.id) }
+        context.1.removeAll { existing.contains($0.id) }
         var row = [page(toggle, .columns(1.2))]
         if showsGlobe { row.append(KeyDefinition("globe", .nextKeyboard)) }
         row.append(KeyDefinition("emoji", .emoji))
         row += context.0 + [space] + context.1
-        row += [
-            KeyDefinition("left", .cursorLeft),
-            KeyDefinition("right", .cursorRight),
-            page(toggle, id: "page-right", .columns(1.2)),
-            KeyDefinition("dismiss", .dismiss, width: .columns(1.2))
-        ]
+        if isWide || (context.0.isEmpty && context.1.isEmpty) {
+            row += [
+                KeyDefinition("left", .cursorLeft),
+                KeyDefinition("right", .cursorRight),
+                page(toggle, id: "page-right", .columns(1.2))
+            ]
+        }
+        row.append(KeyDefinition("dismiss", .dismiss, width: .columns(1.2)))
         return row
     }
 
@@ -137,7 +147,7 @@ enum LayoutProvider {
                     + [.text("!"), .text("?"), page(.numbers, id: "more-right", .columns(1))]
             ]
         }
-        rows.append(padBottomRow(page: current, traits: traits, showsGlobe: showsGlobe))
+        rows.append(padBottomRow(below: rows, page: current, traits: traits, showsGlobe: showsGlobe, isWide: false))
         return KeyboardLayout(rows: rows, columns: 11)
     }
 
@@ -161,7 +171,7 @@ enum LayoutProvider {
                 [.text("_", width: .columns(2.25))] + characters(".,?!'\"…•§°") + [.text("–", width: .flexible)]
             ]
         }
-        rows.append(padBottomRow(page: current, traits: traits, showsGlobe: showsGlobe))
+        rows.append(padBottomRow(below: rows, page: current, traits: traits, showsGlobe: showsGlobe, isWide: true))
         return KeyboardLayout(rows: rows, columns: 14.5)
     }
 

@@ -15,6 +15,8 @@ final class LayoutTests: XCTestCase {
         Screen(name: "iPad narrow window", width: 320, isPad: true, isCompact: false, expected: .phonePortrait)
     ]
 
+    private let kinds = [InputTraits.Kind.text, .email, .url, .social, .webSearch]
+
     private func frames(_ factor: FormFactor, _ page: KeyboardPage, width: CGFloat, traits: InputTraits = InputTraits(),
                         globe: Bool = true) -> (KeyboardLayout, [KeyFrame], CGRect) {
         let layout = LayoutProvider.layout(formFactor: factor, page: page, traits: traits, showsGlobe: globe)
@@ -38,7 +40,7 @@ final class LayoutTests: XCTestCase {
     func testTouchAreasTileTheKeyboardExactly() {
         for screen in screens {
             for page in [KeyboardPage.letters, .numbers, .symbols, .numberPad] {
-                for kind in [InputTraits.Kind.text, .email, .url, .social, .webSearch] {
+                for kind in kinds {
                     for globe in [true, false] {
                         let (layout, frames, bounds) = frames(screen.expected, page, width: screen.width,
                                                               traits: InputTraits(kind: kind), globe: globe)
@@ -71,11 +73,25 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    func testExtraKeysNeverSqueezeTheSpaceBar() {
+        for screen in screens {
+            for kind in kinds {
+                let (_, frames, _) = frames(screen.expected, .letters, width: screen.width, traits: InputTraits(kind: kind))
+                let space = frames.first { $0.key.action == .space }!
+                let letter = frames.first { $0.key.id == "char-q" }!
+                XCTAssertGreaterThan(space.touchFrame.width, letter.touchFrame.width * 1.4, "\(screen.name) \(kind)")
+                XCTAssertTrue(frames.allSatisfy { $0.touchFrame.width >= 31 }, "\(screen.name) \(kind)")
+            }
+        }
+    }
+
     func testKeyIdentifiersAreUnique() {
         for factor in FormFactor.allCases {
             for page in [KeyboardPage.letters, .numbers, .symbols, .numberPad] {
-                let layout = LayoutProvider.layout(formFactor: factor, page: page, traits: InputTraits(), showsGlobe: true)
-                XCTAssertEqual(Set(layout.keys.map(\.id)).count, layout.keys.count, "\(factor) \(page)")
+                for kind in kinds {
+                    let layout = LayoutProvider.layout(formFactor: factor, page: page, traits: InputTraits(kind: kind), showsGlobe: true)
+                    XCTAssertEqual(Set(layout.keys.map(\.id)).count, layout.keys.count, "\(factor) \(page) \(kind)")
+                }
             }
         }
     }
